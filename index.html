@@ -1,0 +1,187 @@
+<!--
+  Archivo: broma_latido_corazon.html
+  Instrucciones: guarda este archivo y ábrelo en un navegador (doble clic o arrastrar al navegador).
+  Reemplaza la imagen cambiando el atributo `src` en la etiqueta <img id="centralImage">.
+-->
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Broma: Imagen con latido</title>
+  <style>
+    :root{
+      --bg1: #0f172a; /* azul oscuro */
+      --bg2: #0b1020;
+      --accent: #ff4861; /* rojo corazon */
+    }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{
+      display:flex;align-items:center;justify-content:center;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:#fff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:20px;
+      box-sizing:border-box;
+    }
+
+    .card{
+      width:100%;
+      max-width:720px; /* ancho máximo en desktop */
+      text-align:center;
+    }
+
+    .stage{
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+
+    /* Imagen central responsive */
+    .heart-wrap{
+      display:inline-block;
+      border-radius:20px;
+      overflow:hidden;
+      transform-origin:center center;
+      transition:transform .25s ease; /* para interacción */
+      cursor:pointer;
+      touch-action:manipulation;
+    }
+
+    img#centralImage{
+      display:block;
+      width: min(86vw, 640px); /* responsivo: hasta 86% del ancho en móviles, y hasta 640px en desktop */
+      height: auto;
+      border-radius:12px;
+      user-select:none;
+      -webkit-user-drag:none;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+    }
+
+    /* Pulso tipo "latido" */
+    .heart-beat{
+      animation:heartbeat 1s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat{
+      0%{ transform: scale(1); filter: drop-shadow(0 0 0 rgba(0,0,0,0)); }
+      14%{ transform: scale(1.18); }
+      28%{ transform: scale(0.95); }
+      42%{ transform: scale(1.08); }
+      70%{ transform: scale(1); }
+    }
+
+    /* Halo rojo que se expande (sutil) */
+    .heart-wrap::after{
+      content: "";
+      position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+      width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:0;
+      box-shadow:0 0 0 0 rgba(255,72,97,0.18);
+      transition:box-shadow .2s ease;
+    }
+
+    .heart-beat::after{
+      animation:pulseHalo 1s ease-in-out infinite;
+    }
+
+    @keyframes pulseHalo{
+      0%{ box-shadow:0 0 0 0 rgba(255,72,97,0.18);} 
+      60%{ box-shadow:0 0 60px 18px rgba(255,72,97,0.02);} 
+      100%{ box-shadow:0 0 0 0 rgba(255,72,97,0);} 
+    }
+
+    /* Texto / instrucciones pequeñas debajo */
+    .hint{
+      margin-top:14px;font-size:14px;color:rgba(255,255,255,0.75);
+    }
+
+    /* Botón pequeño para activar/desactivar latido */
+    .controls{margin-top:12px}
+    .btn{
+      background:linear-gradient(180deg,#111827,#0b1220);
+      color:white;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.06);
+      font-size:14px;cursor:pointer;outline:none;
+    }
+
+    /* Mejoras para móviles (más espacio) */
+    @media (max-width:420px){
+      img#centralImage{ width: 90vw; border-radius:10px }
+      .card{padding:8px}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="stage">
+      <!-- Reemplaza la imagen aquí si quieres. Mantén el id "centralImage" -->
+      <div class="heart-wrap heart-beat" id="heartWrap">
+        <img id="centralImage" src="fuck.jpg" alt="Imagen broma">
+      </div>
+    </div>
+
+    <div class="hint">No seas chuzma, dedicate a otra cosa! <code></code>.</div>
+    <div class="controls">
+      <button class="btn" id="toggleBtn">Pausar latido</button>
+    </div>
+  </div>
+
+  <script>
+    const heartWrap = document.getElementById('heartWrap');
+    const btn = document.getElementById('toggleBtn');
+    let playing = true;
+
+    function setPlaying(val){
+      playing = val;
+      if(playing){
+        heartWrap.classList.add('heart-beat');
+        btn.textContent = 'Pausar latido';
+      } else {
+        heartWrap.classList.remove('heart-beat');
+        btn.textContent = 'Reanudar latido';
+        // dejá la imagen en tamaño normal cuando está en pausa
+        heartWrap.style.transform = 'translateZ(0) scale(1)';
+      }
+    }
+
+    // toggles
+    heartWrap.addEventListener('click', ()=> setPlaying(!playing));
+    btn.addEventListener('click', ()=> setPlaying(!playing));
+
+    // Evitar zoom raro en iOS al tocar rápido: bloqueo de doble toque
+    let lastTouch = 0;
+    document.addEventListener('touchend', (e)=>{
+      const now = Date.now();
+      if(now - lastTouch <= 300) e.preventDefault();
+      lastTouch = now;
+    }, {passive:false});
+
+    // Accesibilidad: permitir pausar con la tecla Enter/Space cuando esté enfocado
+    heartWrap.tabIndex = 0;
+    heartWrap.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+    });
+  </script>
+  <script>
+    // Incrementa el contador en el almacenamiento local del navegador
+    let visitas = localStorage.getItem('visitas') || 0;
+    visitas++;
+    localStorage.setItem('visitas', visitas);
+  
+    // Muestra el contador en algún lugar de la página
+    document.addEventListener('DOMContentLoaded', () => {
+      const contador = document.createElement('div');
+      contador.textContent = `Visitas en este dispositivo: ${visitas}`;
+      contador.style.marginTop = '10px';
+      contador.style.fontSize = '14px';
+      contador.style.color = 'rgba(255,255,255,0.7)';
+      document.querySelector('.card').appendChild(contador);
+    });
+  </script>
+  
+</body>
+</html>
